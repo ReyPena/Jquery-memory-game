@@ -2,6 +2,8 @@
 
 A memory game with twelve cards and six pairs. Turn over two cards at a time and find every pair in as few moves as you can. It works with a mouse, touch or the keyboard.
 
+**[Play it here](https://reypena.github.io/Jquery-memory-game/)**
+
 ![Card Match partway through a game](docs/screenshot.jpg)
 
 ## Run it
