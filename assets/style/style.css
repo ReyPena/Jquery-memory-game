@@ -1,95 +1,340 @@
-html, body {
-  font-family: sans-serif;
-  background-image: url("../img/back-ground.jpg");
-  height: 100%;
+@font-face {
+  font-family: "IM Fell Double Pica";
+  src: url("../vendor/fonts/im-fell-double-pica.woff2") format("woff2");
+  font-display: swap;
 }
+
+/* Numbers only: the Fell digits 0 and 1 are easily read as the letters o and I. */
+@font-face {
+  font-family: "Cinzel Digits";
+  src: url("../vendor/fonts/cinzel.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
+:root {
+  --ink: #000;
+  --bone: #ecebe9;
+  --gold: #d3b45f;
+  --brown: #3a2410;
+
+  /* The board is sized so that all twelve cards fit on one screen. */
+  --cols: 3;
+  --rows: 4;
+  --gap: 10px;
+  --edge: 16px;
+  --header: 118px;
+  --card-w: min(
+    (100vw - 2 * var(--edge) - (var(--cols) - 1) * var(--gap)) / var(--cols),
+    (100svh - var(--header) - 2 * var(--edge) - (var(--rows) - 1) * var(--gap)) / var(--rows) * 5 / 7
+  );
+}
+
+@media (min-width: 700px) {
+  :root {
+    --cols: 4;
+    --rows: 3;
+    --gap: 18px;
+    --edge: 24px;
+    --header: 130px;
+  }
+}
+
+@media (min-width: 700px) and (min-aspect-ratio: 3 / 2) {
+  :root {
+    --cols: 6;
+    --rows: 2;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
-.corner{
-  float: right;
-}
-.container {
-  width: 894px;
-  margin: 0 auto;
-  display: block;
-}
-.card {
-  margin: 10px;
-  height: 250px;
-  width: 200px;
-  text-align: center;
-  box-shadow: 10px 10px 10px black;
-  border-radius: 10px;
-  border: 1px solid black;
-  float: left;
-}
-.unactive {
-  background-image: url("../img/card.jpg");
-  background-size: 200px 250px;
-  background-repeat: no-repeat;
-}
-.selected {
-  background-image: url("../img/card-front.jpg");
-  background-size: 200px 250px;
-  background-repeat: no-repeat;
-}
-.card:hover {
-  cursor: pointer;
-  border: 3px solid black;
-}
-.card h2 {
-  margin-top: 80px;
-  font-size: 60px;
-}
-.score{
-  font-weight: bold;
-  height: 8em;
-  width: 8em;
-  padding: 2.5em 1.5em;
-  margin-left: 85%;
-  background-image: url("../img/score.png");
-  background-size: 125px 100px;
-  background-repeat: no-repeat;
-  display: inline-block;
+
+[hidden] {
+  display: none !important;
 }
 
-.creator{
-  font-weight: bold;
-  text-decoration: none;
-  background-color: #2e1b47;
-  margin: 2%;
-  color: white;
-  float: right;
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--bone);
+  font: 1.125rem/1.4 "Cinzel Digits", "IM Fell Double Pica", Georgia, serif;
+  background: var(--ink) url("../img/back-ground.jpg") center / cover fixed;
 }
+
+header,
+main {
+  width: max(
+    calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap)),
+    min(100vw - 2 * var(--edge), 360px)
+  );
+}
+
+header {
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1;
+}
+
 h1 {
-  color: white;
-  text-align: center;
-  padding-left: 2em;
+  font-size: clamp(1.6rem, 0.9rem + 5vw, 3.5rem);
+  text-shadow: 0 0 12px #000, 0 0 12px #000, 0 0 24px #000;
 }
-.win {
-  font-size: 100px;
-  color: #fff;
-  text-shadow: #fff 0 0 15px, #fff 0 0 25px, #ff00de 0 0 30px, #ff00de 0 0 40px, #f0f 0 0 50px, #f0f 0 0 60px;
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
 }
-.paper{
-  background-image: url("../img/paper.png");
-  background-repeat: no-repeat;
-  background-position: center;
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+
+.actions a,
+.actions img {
+  display: block;
+  border-radius: 50%;
+}
+
+.actions a {
+  background: var(--ink);
+}
+
 button {
-  border: 1px solid black;
-  font-weight: bold;
-  color: black;
-  background-color: transparent;
-  font-size: 20px;
-  margin: 5em 0;
-  position: relative;
-  left: 38%;
-  padding: 1em 2em;
-}
-button:hover{
-  color: white;
-  text-shadow: #fff 0 0 15px, #fff 0 0 25px, #ff00de 0 0 30px, #ff00de 0 0 40px, #f0f 0 0 50px, #f0f 0 0 60px;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
+}
+
+.new-game {
+  min-height: 40px;
+  white-space: nowrap;
+  padding: 0 14px;
+  background: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+}
+
+.new-game:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.score {
+  flex: none;
+  width: 138px;
+  height: 104px;
+  margin: 0;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--brown);
+  line-height: 1.3;
+  background: url("../img/score.png") center / 100% 100% no-repeat;
+}
+
+.score div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.score dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+main {
+  position: relative;
+  margin: auto;
+  padding: var(--edge) 0;
+}
+
+.board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--card-w));
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--card-w) * 0.05);
+  background: none;
+  perspective: 900px;
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease-out, opacity 0.4s;
+}
+
+.card:not(.is-up):hover .card-inner {
+  transform: translateY(-4px);
+}
+
+.card.is-up {
+  cursor: default;
+}
+
+.card.is-up .card-inner {
+  transform: rotateY(180deg);
+}
+
+/* A matched pair stays long enough to be read, then leaves the table. */
+.card.is-matched .card-inner {
+  opacity: 0;
+  transition-delay: 0s, 0.65s;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--card-w) * 0.05);
+  backface-visibility: hidden;
+  box-shadow: 0 6px 14px #000;
+}
+
+.back {
+  background: url("../img/card.jpg") center / 100% 100%;
+}
+
+.front {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  /* Oversized to crop the black border that is part of the picture. */
+  background: var(--bone) url("../img/card-front.jpg") center / 108% 105%;
+}
+
+.numeral {
+  font-size: calc(var(--card-w) * 0.55);
+  line-height: 1;
+}
+
+.stars {
+  max-width: 3.4em;
+  font-size: calc(var(--card-w) * 0.11);
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.win {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(330px, 100%);
+  aspect-ratio: 303 / 385;
+  padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--brown);
+  text-align: center;
+  background: url("../img/score.png") center / 100% 100% no-repeat;
+  animation: unroll 0.5s ease-out;
+}
+
+.win h2 {
+  font-size: 2.1rem;
+  outline: none;
+}
+
+.win p {
+  margin: 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+.play-again {
+  min-height: 44px;
+  padding: 0 22px;
+  color: var(--bone);
+  background: var(--brown);
+  border: 0;
+  border-radius: 4px;
+}
+
+.play-again:hover {
+  background: var(--ink);
+}
+
+.play-again:focus-visible {
+  outline-color: var(--ink);
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 85% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition-duration: 0s;
+  }
+
+  .win {
+    animation: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .score {
+    width: 126px;
+    padding: 0 19px;
+  }
 }

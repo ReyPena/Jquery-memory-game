@@ -2,39 +2,143 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Card Match</title>
-  <link rel="icon" href="assets/img/logo/favicon-32x32.png" type="image/x-icon" height="4" width="4">
+  <meta name="description" content="A memory game with twelve cards and six pairs.">
+  <link rel="icon" href="assets/img/logo/favicon-32x32.png" type="image/png">
   <link rel="stylesheet" href="assets/style/style.css">
 </head>
 
 <body>
-  
-  <a href="https://github.com/ReyPena/Jquery-memory-game" class="corner"><img src="assets/img/github.png" alt="github" height="50"/></a>
+  <header>
+    <div class="title">
+      <h1>Card Match</h1>
+      <div class="actions">
+        <button class="new-game" type="button">New game</button>
+        <a href="https://github.com/ReyPena/Jquery-memory-game"><img src="assets/img/github.png" alt="Source code on GitHub" width="40" height="40"></a>
+      </div>
+    </div>
+    <dl class="score">
+      <div><dt>Moves</dt><dd class="moves">0</dd></div>
+      <div><dt>Pairs</dt><dd class="pairs">0 of 6</dd></div>
+    </dl>
+  </header>
 
-  <h1>Card Match</h1>
-  <span class="score">Score: 0</span>
+  <main>
+    <noscript><p>This game needs JavaScript.</p></noscript>
 
-  <div class="container">
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-    <div class="card unactive unmatched"></div>
-  </div>
+    <ul class="board" role="list" aria-label="Cards">
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="card" type="button">
+            <span class="card-inner" aria-hidden="true">
+              <span class="face back"></span>
+              <span class="face front"><span class="numeral"></span><span class="stars"></span></span>
+            </span>
+          </button>
+        </li>
+    </ul>
 
-  <!-- this is jquery -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js" charset="utf-8"></script>
-  <!-- own scrips -->
-  <script src="assets/scripts/enging.js" charset="utf-8"></script>
-  <script src="assets/scripts/mark.js" charset="utf-8"></script>
+    <section class="win" aria-labelledby="win-title" hidden>
+      <h2 id="win-title" tabindex="-1">Congratulations!</h2>
+      <p>You found every pair in <span class="win-moves"></span> moves.</p>
+      <button class="play-again" type="button">Play again</button>
+    </section>
+
+    <p class="status" role="status"></p>
+  </main>
+
+  <script src="assets/vendor/jquery-4.1.0.slim.min.js"></script>
+  <script src="assets/scripts/game.js"></script>
+  <script src="assets/scripts/main.js"></script>
 </body>
 
 </html>
