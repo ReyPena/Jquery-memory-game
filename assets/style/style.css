@@ -40,7 +40,8 @@
   }
 }
 
-@media (min-width: 700px) and (min-aspect-ratio: 3 / 2) {
+/* Wide windows, including small phones on their side */
+@media (min-aspect-ratio: 3 / 2) {
   :root {
     --cols: 6;
     --rows: 2;
