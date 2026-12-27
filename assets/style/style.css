@@ -17,13 +17,17 @@
   --bone: #ecebe9;
   --gold: #d3b45f;
   --brown: #3a2410;
+  --paper: #e8d5a6;
+  --gilt: #eac04e;
+  --oxblood: #cf3a2a;
 
   /* The board is sized so that all twelve cards fit on one screen. */
   --cols: 3;
   --rows: 4;
   --gap: 10px;
   --edge: 16px;
-  --header: 118px;
+  --header: 128px;
+  --header-min: 360px;
   --card-w: min(
     (100vw - 2 * var(--edge) - (var(--cols) - 1) * var(--gap)) / var(--cols),
     (100svh - var(--header) - 2 * var(--edge) - (var(--rows) - 1) * var(--gap)) / var(--rows) * 5 / 7
@@ -36,7 +40,8 @@
     --rows: 3;
     --gap: 18px;
     --edge: 24px;
-    --header: 130px;
+    --header: 124px;
+    --header-min: 760px;
   }
 }
 
@@ -45,6 +50,15 @@
   :root {
     --cols: 6;
     --rows: 2;
+    --header-min: 760px;
+  }
+}
+
+@media (min-aspect-ratio: 3 / 2) and (max-height: 500px) {
+  :root {
+    --gap: 10px;
+    --edge: 12px;
+    --header: 68px;
   }
 }
 
@@ -64,23 +78,26 @@ body {
   align-items: center;
   color: var(--bone);
   font: 1.125rem/1.4 "Cinzel Digits", "IM Fell Double Pica", Georgia, serif;
-  background: var(--ink) url("../img/back-ground.jpg") center / cover fixed;
+  background:
+    radial-gradient(closest-side, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.62)) fixed,
+    var(--ink) url("../img/back-ground.jpg") center / cover fixed;
 }
 
 header,
 main {
   width: max(
     calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap)),
-    min(100vw - 2 * var(--edge), 360px)
+    min(100vw - 2 * var(--edge), var(--header-min))
   );
 }
 
 header {
   height: var(--header);
-  display: flex;
+  padding-top: var(--edge);
+  display: grid;
+  grid-template: "title actions" "score score" / 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 h1,
@@ -91,18 +108,14 @@ h2 {
 }
 
 h1 {
-  font-size: clamp(1.6rem, 0.9rem + 5vw, 3.5rem);
-  text-shadow: 0 0 12px #000, 0 0 12px #000, 0 0 24px #000;
-}
-
-.title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 28px;
+  grid-area: title;
+  font-size: clamp(1.6rem, 0.9rem + 3.5vmin, 3.5rem);
+  white-space: nowrap;
 }
 
 .actions {
+  grid-area: actions;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -114,10 +127,6 @@ h1 {
   border-radius: 50%;
 }
 
-.actions a {
-  background: var(--ink);
-}
-
 button {
   font: inherit;
   color: inherit;
@@ -125,7 +134,7 @@ button {
 }
 
 .new-game {
-  min-height: 40px;
+  min-height: 44px;
   white-space: nowrap;
   padding: 0 14px;
   background: var(--ink);
@@ -143,28 +152,45 @@ button {
   outline-offset: 3px;
 }
 
-.score {
-  flex: none;
-  width: 138px;
-  height: 104px;
-  margin: 0;
-  padding: 0 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* The rolled ends of the parchment keep their thickness at any size. */
+.score,
+.scroll {
   color: var(--brown);
-  line-height: 1.3;
-  background: url("../img/score.png") center / 100% 100% no-repeat;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url("../img/score.png") 46 24 54 24 fill;
+}
+
+.score {
+  grid-area: score;
+  margin: 0;
+  border-width: 13px 10px 15px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-around;
+  gap: 28px;
+  font-size: 1.25rem;
+  line-height: 1.5;
 }
 
 .score div {
   display: flex;
-  justify-content: space-between;
+  gap: 10px;
 }
 
 .score dd {
   margin: 0;
   white-space: nowrap;
+}
+
+@media (min-width: 700px), (min-aspect-ratio: 3 / 2) {
+  header {
+    grid-template: "title score actions" / minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+
+  .score .moves {
+    min-width: 2ch;
+  }
 }
 
 main {
@@ -183,101 +209,198 @@ main {
   gap: var(--gap);
 }
 
+/* The card's place on the table stays marked after the card has gone. */
 .card {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 5 / 7;
   padding: 0;
-  border: 0;
+  border: 1px solid rgb(211 180 95 / 0.35);
   border-radius: calc(var(--card-w) * 0.05);
   background: none;
   perspective: 900px;
 }
 
+/* Only the place itself takes clicks, never a card on the move above it. */
 .card-inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
   transform-style: preserve-3d;
-  transition: transform 0.35s ease-out, opacity 0.4s;
+  transition: transform 0.4s cubic-bezier(0.3, 1.2, 0.5, 1), translate 0.4s ease-out, scale 0.4s ease-out;
 }
 
-.card:not(.is-up):hover .card-inner {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .card:not(.is-up):hover .card-inner {
+    translate: 0 -4px;
+  }
 }
 
 .card.is-up {
   cursor: default;
+  animation: lift 0.4s ease-out;
 }
 
 .card.is-up .card-inner {
   transform: rotateY(180deg);
 }
 
-/* A matched pair stays long enough to be read, then leaves the table. */
+.card.is-missed {
+  animation: lift 0.4s ease-out, refuse 0.4s ease-in-out 0.35s;
+}
+
+.card.is-missed .front {
+  box-shadow: 0 0 0 3px var(--oxblood), 0 6px 14px #000;
+  transition: box-shadow 0.15s 0.35s;
+}
+
+/* A matched pair is gilded, held up long enough to be read, then collected. */
+.card.is-matched {
+  z-index: 1;
+  animation: lift 0.4s ease-out, present 0.3s ease-out 0.35s;
+}
+
 .card.is-matched .card-inner {
+  translate: var(--to-score-x) var(--to-score-y);
+  scale: 0.2;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.2, 0.5, 1),
+    translate 0.4s ease-in 0.65s,
+    scale 0.4s ease-in 0.65s;
+}
+
+.card.is-matched .face {
   opacity: 0;
-  transition-delay: 0s, 0.65s;
+  transition: opacity 0.12s 0.93s, box-shadow 0.15s 0.3s;
+}
+
+.card.is-matched .front {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 28px var(--gold);
+}
+
+.card.is-matched .front::before {
+  background-color: var(--gilt);
+  transition: background-color 0.15s 0.3s;
 }
 
 .face {
   position: absolute;
   inset: 0;
   border-radius: calc(var(--card-w) * 0.05);
+  background: url("../img/card.jpg") center / 100% 100%;
   backface-visibility: hidden;
   box-shadow: 0 6px 14px #000;
 }
 
-.back {
-  background: url("../img/card.jpg") center / 100% 100%;
-}
-
 .front {
   transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   color: var(--ink);
-  /* Oversized to crop the black border that is part of the picture. */
-  background: var(--bone) url("../img/card-front.jpg") center / 108% 105%;
+}
+
+/* Paper laid inside the oval that is part of the card's picture */
+.front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(36.5% 36.8% at 49.8% 49.6%, transparent 65%, rgb(84 52 14 / 0.55)),
+    var(--paper) url("../img/card-front.jpg") center / 108% 105%;
+  background-blend-mode: multiply;
+  clip-path: ellipse(36.5% 36.8% at 49.8% 49.6%);
 }
 
 .numeral {
-  font-size: calc(var(--card-w) * 0.55);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--card-w) * 0.48);
   line-height: 1;
 }
 
-.stars {
-  max-width: 3.4em;
-  font-size: calc(var(--card-w) * 0.11);
-  line-height: 1.1;
-  text-align: center;
-  overflow-wrap: anywhere;
+.stars span {
+  position: absolute;
+  left: calc(49.8% + 27% * sin(var(--angle)));
+  top: calc(49.6% - 28.5% * cos(var(--angle)));
+  width: calc(var(--card-w) * 0.115);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 79% 91%, 50% 70%, 21% 91%, 31% 57%, 2% 35%, 38% 35%);
+}
+
+@keyframes lift {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes refuse {
+  20%,
+  60% {
+    translate: -5px 0;
+    rotate: -1.5deg;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes present {
+  60% {
+    scale: 1.1;
+  }
+}
+
+.board[inert] {
+  opacity: 0.35;
 }
 
 .win {
+  --card-w: min(200px, 20vw, 19svh);
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(330px, 100%);
-  aspect-ratio: 303 / 385;
-  padding: 0 40px;
+  inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.hand {
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+}
+
+.hand .front::before {
+  background-color: var(--gilt);
+}
+
+.hand .front {
+  transform: rotate(var(--turn));
+  transform-origin: 50% 400%;
+  animation: fan 0.5s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+}
+
+.scroll {
+  position: relative;
+  width: min(max(330px, var(--card-w) * 2.2), 100%);
+  border-width: 38px 20px 44px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 14px;
-  color: var(--brown);
   text-align: center;
-  background: url("../img/score.png") center / 100% 100% no-repeat;
-  animation: unroll 0.5s ease-out;
+  animation: unroll 0.5s ease-out 0.25s backwards;
 }
 
 .win h2 {
-  font-size: 2.1rem;
+  font-size: max(2.1rem, var(--card-w) * 0.24);
   outline: none;
 }
 
@@ -304,6 +427,38 @@ main {
   outline-color: var(--ink);
 }
 
+@media (min-aspect-ratio: 3 / 2) and (max-height: 500px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .score {
+    padding: 0 6px;
+    gap: 18px;
+    font-size: 1.125rem;
+  }
+
+  .win {
+    --card-w: min(100px, (100vw - 350px) / 4.5);
+    flex-direction: row;
+    gap: calc(var(--card-w) * 1.9);
+    padding-left: calc(var(--card-w) * 1.75);
+  }
+
+  .scroll {
+    width: 300px;
+    border-width: 26px 16px 30px;
+    padding: 6px 8px;
+    gap: 10px;
+  }
+}
+
+@keyframes fan {
+  from {
+    transform: none;
+  }
+}
+
 @keyframes unroll {
   from {
     clip-path: inset(0 0 85% 0);
@@ -324,18 +479,23 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-inner {
-    transition-duration: 0s;
-  }
-
-  .win {
-    animation: none;
+  *,
+  *::before {
+    animation: none !important;
+    transition-duration: 0s !important;
   }
 }
 
 @media (max-width: 359px) {
-  .score {
-    width: 126px;
-    padding: 0 19px;
+  header {
+    column-gap: 8px;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  .new-game {
+    padding: 0 8px;
   }
 }

@@ -12,17 +12,15 @@
 
 <body>
   <header>
-    <div class="title">
-      <h1>Card Match</h1>
-      <div class="actions">
-        <button class="new-game" type="button">New game</button>
-        <a href="https://github.com/ReyPena/Jquery-memory-game"><img src="assets/img/github.png" alt="Source code on GitHub" width="40" height="40"></a>
-      </div>
-    </div>
+    <h1>Card Match</h1>
     <dl class="score">
       <div><dt>Moves</dt><dd class="moves">0</dd></div>
       <div><dt>Pairs</dt><dd class="pairs">0 of 6</dd></div>
     </dl>
+    <div class="actions">
+      <button class="new-game" type="button">New game</button>
+      <a href="https://github.com/ReyPena/Jquery-memory-game"><img src="assets/img/github.png" alt="Source code on GitHub" width="44" height="44"></a>
+    </div>
   </header>
 
   <main>
@@ -128,9 +126,12 @@
     </ul>
 
     <section class="win" aria-labelledby="win-title" hidden>
-      <h2 id="win-title" tabindex="-1">Congratulations!</h2>
-      <p>You found every pair in <span class="win-moves"></span> moves.</p>
-      <button class="play-again" type="button">Play again</button>
+      <div class="hand" aria-hidden="true"></div>
+      <div class="scroll">
+        <h2 id="win-title" tabindex="-1">Congratulations!</h2>
+        <p>You found every pair in <span class="win-moves"></span> moves.</p>
+        <button class="play-again" type="button">Play again</button>
+      </div>
     </section>
 
     <p class="status" role="status"></p>
